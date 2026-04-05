@@ -1,0 +1,90 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "Ludusavi",
+  "projectDescription": "A cross-platform backup tool for PC video game save data, supporting 19,000+ games across Steam, GOG, Epic, Heroic, Lutris, and more — with both a GUI and CLI.",
+  "theme": "almond",
+  "primaryColor": "#624c3e",
+  "lightColor": "#c1ac9b",
+  "darkColor": "#040404",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Backup & Restore",
+            "pages": [
+              "guides/backup-automation",
+              "guides/backup-structure",
+              "guides/backup-retention",
+              "guides/backup-validation",
+              "guides/backup-exclusions",
+              "guides/cloud-backup"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "guides/roots",
+              "guides/custom-games",
+              "guides/redirects",
+              "guides/filter",
+              "guides/duplicates",
+              "guides/selective-scanning"
+            ]
+          },
+          {
+            "group": "Integrations",
+            "pages": [
+              "guides/game-launch-wrapping",
+              "guides/transfer-between-operating-systems"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "reference/command-line",
+              "reference/configuration-file",
+              "reference/environment-variables",
+              "reference/application-folder",
+              "reference/logging",
+              "reference/troubleshooting"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Backup and restore save data for 19,000+ PC games",
+    "Supports Steam, GOG, Epic, Heroic, Lutris, and other game libraries",
+    "Cross-platform: Windows, Linux, Mac, and Steam Deck",
+    "Both a graphical (GUI) and command-line (CLI) interface",
+    "Steam Proton and registry-based save support",
+    "Cloud backup via Rclone (Google Drive, OneDrive, Dropbox, etc.)",
+    "Game launch wrapping for automatic backup/restore on play",
+    "Custom game definitions with glob-based path matching",
+    "Machine-readable JSON API output for scripting and automation",
+    "Tab completion for Bash, Fish, Zsh, PowerShell, and Elvish"
+  ],
+  "publicApiSurface": [
+    "ludusavi backup [--preview] [--force] [--path <dir>] [--api] [games...]",
+    "ludusavi restore [--preview] [--force] [--path <dir>] [--api] [games...]",
+    "ludusavi backups [--path <dir>] [--api] [games...]",
+    "ludusavi find [--steam-id <id>] [--gog-id <id>] [--lutris-id <id>] [--api] [names...]",
+    "ludusavi wrap [--name <game>] [--infer <launcher>] [--gui] -- <command>",
+    "ludusavi cloud upload/download/sync",
+    "ludusavi manifest update",
+    "ludusavi complete bash/fish/zsh/powershell/elvish",
+    "ludusavi api (JSON input/output mode)",
+    "config.yaml (roots, backup path, restore path, exclusions, redirects)"
+  ]
+}

@@ -1,0 +1,64 @@
+---
+title: "Introduction"
+description: "What Ludusavi is and how it works"
+---
+
+Ludusavi is a cross-platform tool for backing up PC video game save data, written in Rust. It supports both a graphical interface and a command-line interface, works on Windows, Linux, Mac, and the Steam Deck, and covers saves from every major game store.
+
+## Key features
+
+- **19,000+ games** supported out of the box via the [Ludusavi Manifest](https://github.com/mtkennerly/ludusavi-manifest)
+- **Multiple stores** — Steam (including Proton saves), GOG, Epic, Heroic, Lutris, and other game libraries
+- **GUI and CLI** — use the graphical interface for day-to-day use or the CLI for automation and scripting
+- **Shell completions** — tab completion for Bash, Fish, Zsh, PowerShell, and Elvish
+- **Registry support** — backs up saves stored in the Windows registry, including Wine/Proton registry files
+- **Steam screenshots** — backs up your Steam screenshot library alongside save data
+- **Cloud sync** — upload backups to any Rclone-supported cloud provider
+- **Game launch wrapping** — restore on launch and back up on exit, integrated with Steam, Heroic, Lutris, and Playnite
+- **Custom games** — define your own save paths for games not in the manifest
+- **Machine-readable output** — `--api` flag outputs structured JSON for scripting
+- **Playnite extension** — available as a [Playnite](https://playnite.link) extension for seamless launcher integration
+
+## How it works
+
+Ludusavi reads game save locations from the [Ludusavi Manifest](https://github.com/mtkennerly/ludusavi-manifest), a community-maintained database primarily sourced from [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Home). When you run a backup, Ludusavi scans your configured game roots, finds save files and registry data for each detected game, and copies them into a structured backup folder.
+
+<Note>
+  If you find missing or incorrect save locations for a game, contributing the fix to PCGamingWiki will automatically incorporate the improvement into Ludusavi's data.
+</Note>
+
+The manifest is updated automatically when you run Ludusavi, so your game coverage stays current without any manual intervention.
+
+## Comparison with other tools
+
+There are other backup tools available, but none offer a fully cross-platform and cross-store solution:
+
+| Tool | Windows | Linux | Mac | Stores | CLI |
+|---|---|---|---|---|---|
+| **Ludusavi** | Yes | Yes | Yes | Steam, GOG, Epic, Heroic, Lutris, and more | Full |
+| GameSave Manager | Yes | No | No | Limited | Minimal |
+| Game Backup Monitor | Yes | Yes | No | Limited | No |
+| Gaming Backup Multitool for Linux | No | Yes | No | Steam only | No |
+
+Beyond platform coverage, Ludusavi is significantly faster than alternatives. On identical hardware, an initial full-system scan takes around 10 seconds in Ludusavi versus 2 minutes in GameSave Manager, and performing the backup immediately after takes about 4.5 seconds versus over 4 minutes.
+
+<Tip>
+  Ludusavi is open source. The community can contribute improvements to both the application and the game database it relies on.
+</Tip>
+
+## Get started
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Get Ludusavi running on Windows, Linux, or Mac using direct download or a package manager.
+  </Card>
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Run your first backup and learn the core workflow in a few steps.
+  </Card>
+  <Card title="Backup automation" icon="clock" href="/guides/backup-automation">
+    Schedule backups and wrap game launches to protect saves automatically.
+  </Card>
+  <Card title="Command-line reference" icon="terminal" href="/reference/command-line">
+    Full reference for every CLI command, subcommand, and flag.
+  </Card>
+</CardGroup>

@@ -1,0 +1,155 @@
+---
+title: "Troubleshooting"
+description: "Solutions for common Ludusavi issues"
+---
+
+<AccordionGroup>
+  <Accordion title="Window content is too big and goes off screen">
+    This is a known issue on Linux with X11.
+
+    Set the `WINIT_X11_SCALE_FACTOR` environment variable to `1`:
+
+    ```bash
+    WINIT_X11_SCALE_FACTOR=1 ludusavi
+    ```
+
+    <Note>
+      Flatpak installs set this variable automatically.
+    </Note>
+  </Accordion>
+
+  <Accordion title="The file/folder picker doesn't work">
+    <Tabs>
+      <Tab title="Steam Deck">
+        Use desktop mode instead of game mode. The file/folder picker requires a desktop environment to function.
+      </Tab>
+      <Tab title="Flatpak (Linux)">
+        The `DISPLAY` environment variable may not be getting passed through to the Flatpak container. This has been observed on GNOME systems.
+
+        Try running Ludusavi with explicit X11 socket access:
+
+        ```bash
+        flatpak run --nosocket=fallback-x11 --socket=x11 com.github.mtkennerly.ludusavi
+        ```
+      </Tab>
+    </Tabs>
+  </Accordion>
+
+  <Accordion title="A console window stays open when I open the GUI on Windows 11">
+    This is a limitation of the Windows Terminal app. See the [upstream issue](https://github.com/microsoft/terminal/issues/14416) for context.
+
+    **Workaround:** Change the default terminal application to "Windows Console Host":
+
+    1. Open Windows Terminal from the Start Menu.
+    2. Open its settings.
+    3. Change **Default terminal application** to **Windows Console Host**.
+  </Accordion>
+
+  <Accordion title="The GUI won't launch">
+    There are several possible causes and fixes to try in order:
+
+    **1. Use the software renderer**
+
+    There may be a problem with your graphics drivers. Try the software renderer:
+
+    ```bash
+    ICED_BACKEND=tiny-skia ludusavi
+    ```
+
+    **2. Force the dedicated GPU**
+
+    Try forcing Ludusavi to use your dedicated GPU instead of integrated graphics:
+
+    ```bash
+    WGPU_POWER_PREF=high ludusavi
+    ```
+
+    On Windows 11, you can also do this through the OS: **Settings → System → Display → Graphics**, then set Ludusavi to "High performance".
+
+    **3. Try a different rendering backend**
+
+    ```bash
+    # Try DirectX 12 (Windows)
+    WGPU_BACKEND=dx12 ludusavi
+
+    # Try Vulkan
+    WGPU_BACKEND=vulkan ludusavi
+
+    # Try OpenGL
+    WGPU_BACKEND=gl ludusavi
+    ```
+
+    **4. Flatpak: force X11 instead of Wayland**
+
+    ```bash
+    flatpak run --nosocket=wayland --socket=x11 com.github.mtkennerly.ludusavi
+    ```
+  </Accordion>
+
+  <Accordion title="I can't back up really long folder/file paths on Windows">
+    Ludusavi supports long paths, but Windows itself also needs to have long path support enabled.
+
+    Follow Microsoft's instructions to enable long path support via the registry or Group Policy:
+    [Maximum path length limitation — registry setting](https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation?tabs=registry#registry-setting-to-enable-long-paths)
+  </Accordion>
+
+  <Accordion title="I get 'Access is denied. (os error 5)' when restoring">
+    This error has a few common causes on Windows:
+
+    **Launcher folders inside `C:\Program Files`**
+
+    Ludusavi may not be able to create folders directly inside `C:\Program Files`. This typically affects Steam or other launchers installed there. Reinstall the launcher first (so the parent folders are created), then restore the backups.
+
+    **Different username in the backup path**
+
+    Ludusavi cannot create folders directly inside `C:\Users`. If your backups were made under a different username, create a [redirect](/guides/redirects) to map from the old username path to your current one.
+
+    **General permissions issue**
+
+    Make sure your system account has permission to modify the target folders.
+  </Accordion>
+
+  <Accordion title="My saves aren't being found">
+    Ludusavi gets its game data primarily from [PCGamingWiki](https://www.pcgamingwiki.com). Here are the steps to diagnose missing saves:
+
+    **1. Check PCGamingWiki**
+
+    Make sure the game has an article on PCGamingWiki and that it lists save/config locations in the **Game data** section for your platform (e.g., Windows vs Linux, Steam vs Epic).
+
+    **2. Check your configured roots**
+
+    Ludusavi can only scan certain paths if the relevant root is configured. For example, a Steam root enables checking Steam's `compatdata` folder for Proton-based saves. See [Roots](/guides/roots) for details.
+
+    **3. Manifest may not be updated yet**
+
+    Game data is assembled every few hours from PCGamingWiki and Steam into the [primary manifest](https://github.com/mtkennerly/ludusavi-manifest). If a save location was recently added to the wiki, it may not be in the manifest yet.
+
+    You can check when the manifest was last downloaded via Ludusavi's "other" screen, and force an update with:
+
+    ```bash
+    ludusavi manifest update --force
+    ```
+
+    **4. Derived Proton/Wine paths**
+
+    When the wiki has Windows save locations but no Linux/Mac locations, Ludusavi can derive some potential paths automatically (such as checking Steam's `compatdata` folder). If the game runs via Proton or as a non-Steam game, the exact save location may differ and require a wiki update.
+
+    **5. Steam Cloud fallback**
+
+    For games that have a PCGamingWiki article but no save info, Ludusavi checks for Steam Cloud metadata as a fallback. Once the wiki has save locations listed, the Steam Cloud info is ignored.
+
+    **6. Flatpak permissions**
+
+    If you're using Ludusavi as a Flatpak on Linux, it only has permission to view certain folders by default. Use a tool like [Flatseal](https://flathub.org/apps/com.github.tchx84.Flatseal) to grant access to additional folders.
+  </Accordion>
+</AccordionGroup>
+
+## Setting environment variables on Windows
+
+Several troubleshooting steps above require setting environment variables. If you're not familiar with how to do this on Windows:
+
+1. Open the Start Menu, search for **edit the system environment variables**, and select the matching result.
+2. In the new window, click the **Environment Variables...** button.
+3. In the upper **User variables** section:
+   - To add a new variable: click **New...** and enter the variable name and value.
+   - To modify an existing variable: select it and click **Edit...**.

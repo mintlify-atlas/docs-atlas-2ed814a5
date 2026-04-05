@@ -1,0 +1,197 @@
+---
+title: "Configuration file"
+description: "Configure Ludusavi via config.yaml"
+---
+
+Ludusavi stores its configuration in the [application folder](/reference/application-folder) in a file named `config.yaml`.
+
+<Note>
+  If you use the GUI, it automatically updates `config.yaml` as you change settings — you don't need to edit the file manually. If you use the CLI exclusively, you will need to edit it yourself.
+</Note>
+
+The schema for the configuration file is available via:
+
+```bash
+ludusavi schema config
+# or in JSON format:
+ludusavi schema --format json config
+```
+
+## Minimal example
+
+```yaml
+manifest:
+  url: "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml"
+roots:
+  - path: "D:/Steam"
+    store: steam
+backup:
+  path: ~/ludusavi-backup
+restore:
+  path: ~/ludusavi-backup
+```
+
+## Configuration sections
+
+### `manifest`
+
+Controls where Ludusavi fetches its game data from.
+
+<ParamField path="manifest.url" type="string">
+  URL of the primary manifest file. Defaults to the official Ludusavi manifest on GitHub.
+
+  ```
+  https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml
+  ```
+</ParamField>
+
+---
+
+### `roots`
+
+A list of game library root folders. Each root tells Ludusavi where to look for game saves.
+
+<ParamField path="roots[].path" type="string" required>
+  Absolute path to the root folder (for example, your Steam library directory).
+</ParamField>
+
+<ParamField path="roots[].store" type="string" required>
+  The store or launcher that manages this root.
+
+  Common values: `steam`, `epic`, `gog`, `heroic`, `lutris`, `origin`, `uplay`, `otherHome`, `otherWine`, `otherWindows`, `otherLinux`, `otherMac`, `other`
+</ParamField>
+
+**Example — multiple roots:**
+
+```yaml
+roots:
+  - path: "C:/Program Files (x86)/Steam"
+    store: steam
+  - path: "C:/Program Files/Epic Games"
+    store: epic
+  - path: "/home/user/Games/gog"
+    store: gog
+```
+
+---
+
+### `backup`
+
+Controls the backup operation.
+
+<ParamField path="backup.path" type="string">
+  Directory in which to store backups. Supports `~` for the home directory.
+
+  Example: `~/ludusavi-backup`
+</ParamField>
+
+<ParamField path="backup.ignoredGames" type="string[]">
+  List of game names to exclude from backups.
+</ParamField>
+
+<ParamField path="backup.filter" type="object">
+  Fine-grained filters that control which files and registry keys are included.
+</ParamField>
+
+<ParamField path="backup.toggledPaths" type="object">
+  Per-game toggles for specific save paths.
+</ParamField>
+
+<ParamField path="backup.toggledRegistry" type="object">
+  Per-game toggles for specific registry keys.
+</ParamField>
+
+<ParamField path="backup.sort" type="object">
+  Sorting configuration for the game list in the GUI and CLI output.
+</ParamField>
+
+<ParamField path="backup.retention" type="object">
+  Controls how many backup versions to keep.
+</ParamField>
+
+<ParamField path="backup.format" type="object">
+  Controls whether backups are stored as a simple directory structure or as zip archives.
+</ParamField>
+
+---
+
+### `restore`
+
+Controls the restore operation.
+
+<ParamField path="restore.path" type="string">
+  Directory from which to restore backups. Typically the same as `backup.path`.
+
+  Example: `~/ludusavi-backup`
+</ParamField>
+
+<ParamField path="restore.ignoredGames" type="string[]">
+  List of game names to exclude from restores.
+</ParamField>
+
+<ParamField path="restore.toggledPaths" type="object">
+  Per-game toggles for specific save paths during restore.
+</ParamField>
+
+<ParamField path="restore.toggledRegistry" type="object">
+  Per-game toggles for specific registry keys during restore.
+</ParamField>
+
+<ParamField path="restore.sort" type="object">
+  Sorting configuration for the game list in the GUI and CLI output.
+</ParamField>
+
+---
+
+### `cloud`
+
+Controls cloud synchronization.
+
+<ParamField path="cloud.remote" type="object">
+  Cloud provider configuration. Set via the GUI or using `ludusavi cloud set`.
+</ParamField>
+
+<ParamField path="cloud.path" type="string">
+  Cloud folder path for backups.
+</ParamField>
+
+<ParamField path="cloud.synchronize" type="boolean">
+  Whether to automatically sync with the cloud during backup and restore operations.
+</ParamField>
+
+---
+
+### `customGames`
+
+A list of custom game entries to supplement or override the manifest.
+
+<ParamField path="customGames[].name" type="string" required>
+  The game's display name.
+</ParamField>
+
+<ParamField path="customGames[].files" type="string[]">
+  List of file/folder paths to include in the backup. Supports glob patterns.
+</ParamField>
+
+<ParamField path="customGames[].registry" type="string[]">
+  List of Windows registry keys to include in the backup.
+</ParamField>
+
+**Example:**
+
+```yaml
+customGames:
+  - name: "My Indie Game"
+    files:
+      - "C:/Users/*/AppData/Local/MyIndieGame/saves"
+```
+
+---
+
+### `runtime`
+
+Controls runtime behavior.
+
+<ParamField path="runtime.threads" type="integer">
+  Number of threads to use for scanning. Defaults to the number of logical CPU cores. Can also be overridden with the `LUDUSAVI_THREADS` environment variable.
+</ParamField>

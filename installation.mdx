@@ -1,0 +1,192 @@
+---
+title: "Installation"
+description: "Install Ludusavi on Windows, Linux, or Mac"
+---
+
+Ludusavi is available for Windows, Linux, and Mac. The simplest method is a direct download — no installer required.
+
+## System requirements
+
+Ludusavi runs on any modern Windows, Linux, or Mac system. For the best graphical performance, your system should support one of:
+
+- DirectX (Windows)
+- Vulkan (Windows, Linux)
+- Metal (Mac)
+
+If none of these are available, Ludusavi will automatically fall back to a software renderer. You can also force the software renderer by setting the `ICED_BACKEND` environment variable to `tiny-skia`.
+
+## Install
+
+<Tabs>
+  <Tab title="Windows">
+    <Steps>
+      <Step title="Download the executable">
+        Go to the [releases page](https://github.com/mtkennerly/ludusavi/releases) and download the latest `ludusavi-v*-win64.zip` (or `win32` for 32-bit systems). Extract the zip and place `ludusavi.exe` anywhere on your system — no installer needed.
+
+        <Warning>
+          When you first run Ludusavi, Windows may show a popup saying "Windows protected your PC" because the publisher is not recognized. Click **More info**, then **Run anyway** to start the program.
+        </Warning>
+      </Step>
+      <Step title="Or install via a package manager">
+        If you prefer a package manager, Ludusavi is available through Winget and Scoop.
+
+        <CodeGroup>
+
+        ```bash Winget
+        winget install -e --id mtkennerly.ludusavi
+        ```
+
+        ```bash Scoop
+        scoop bucket add extras && scoop install ludusavi
+        ```
+
+        </CodeGroup>
+
+        To update later:
+
+        <CodeGroup>
+
+        ```bash Winget
+        winget upgrade -e --id mtkennerly.ludusavi
+        ```
+
+        ```bash Scoop
+        scoop update && scoop update ludusavi
+        ```
+
+        </CodeGroup>
+      </Step>
+      <Step title="Set up shell completions (optional)">
+        Ludusavi can generate tab-completion scripts for your shell. Run the appropriate command and follow your shell's instructions for sourcing completion scripts.
+
+        <CodeGroup>
+
+        ```powershell PowerShell
+        ludusavi complete powershell
+        ```
+
+        ```bash Bash
+        ludusavi complete bash
+        ```
+
+        </CodeGroup>
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Linux">
+    <Steps>
+      <Step title="Download the executable">
+        Go to the [releases page](https://github.com/mtkennerly/ludusavi/releases) and download the latest `ludusavi-v*-linux.tar.gz`. Extract it and place the `ludusavi` binary anywhere on your `PATH` — no installer needed.
+      </Step>
+      <Step title="Or install via Flatpak">
+        Ludusavi is available on [Flathub](https://flathub.org/apps/details/com.github.mtkennerly.ludusavi):
+
+        ```bash
+        flatpak install flathub com.github.mtkennerly.ludusavi
+        ```
+
+        <Note>
+          The Flatpak build has limited filesystem access by default, covering `~` and `/run/media`. To enable broader access, see the [Flatpak README](https://github.com/flathub/com.github.mtkennerly.ludusavi/blob/master/README.md).
+        </Note>
+      </Step>
+      <Step title="Or build from source with Cargo">
+        If you have [Rust](https://www.rust-lang.org) installed, you can install Ludusavi directly from crates.io:
+
+        ```bash
+        cargo install --locked ludusavi
+        ```
+
+        On Ubuntu (or similar distributions), you will first need to install these system packages:
+
+        ```bash
+        sudo apt-get install -y gcc cmake libx11-dev libxcb-composite0-dev libfreetype6-dev libexpat1-dev libfontconfig1-dev libgtk-3-dev
+        ```
+      </Step>
+      <Step title="Set up shell completions (optional)">
+        Ludusavi can generate tab-completion scripts for your shell:
+
+        <CodeGroup>
+
+        ```bash Bash
+        ludusavi complete bash
+        ```
+
+        ```bash Fish
+        ludusavi complete fish
+        ```
+
+        ```bash Zsh
+        ludusavi complete zsh
+        ```
+
+        ```bash Elvish
+        ludusavi complete elvish
+        ```
+
+        </CodeGroup>
+
+        Source the output according to your shell's documentation for loading completion scripts.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Mac">
+    <Steps>
+      <Step title="Download the executable">
+        Go to the [releases page](https://github.com/mtkennerly/ludusavi/releases) and download the latest `ludusavi-v*-mac.tar.gz`. Extract it and place the `ludusavi` binary anywhere on your system.
+
+        <Warning>
+          When you first run Ludusavi, macOS may show a popup saying "Ludusavi can't be opened because it is from an unidentified developer." To allow it to run, refer to [this Apple support article](https://support.apple.com/en-us/102445), specifically the section on opening apps from unidentified developers.
+        </Warning>
+      </Step>
+      <Step title="Or build from source with Cargo">
+        If you have [Rust](https://www.rust-lang.org) installed, you can install Ludusavi directly from crates.io:
+
+        ```bash
+        cargo install --locked ludusavi
+        ```
+      </Step>
+      <Step title="Set up shell completions (optional)">
+        Ludusavi can generate tab-completion scripts for your shell:
+
+        <CodeGroup>
+
+        ```bash Bash
+        ludusavi complete bash
+        ```
+
+        ```bash Fish
+        ludusavi complete fish
+        ```
+
+        ```bash Zsh
+        ludusavi complete zsh
+        ```
+
+        </CodeGroup>
+
+        Source the output according to your shell's documentation for loading completion scripts.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Verify the installation
+
+Once installed, confirm Ludusavi is working by running:
+
+```bash
+ludusavi --version
+```
+
+You should see output like `ludusavi 0.31.0`. If the command is not found, make sure the binary is on your `PATH`.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Run your first backup and learn the core workflow.
+  </Card>
+  <Card title="Command-line reference" icon="terminal" href="/reference/command-line">
+    Full reference for every CLI command, subcommand, and flag.
+  </Card>
+</CardGroup>

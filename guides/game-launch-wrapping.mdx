@@ -1,0 +1,157 @@
+---
+title: "Game launch wrapping"
+description: "Automatically restore saves on launch and back up on exit"
+---
+
+The `wrap` command wraps a game launch so that Ludusavi automatically manages your saves around every play session: it restores your latest backup before the game starts, launches the game, then backs up when you quit.
+
+In general, set your launcher to run:
+
+```bash
+ludusavi wrap --name "GAME_NAME" -- GAME_INVOCATION
+```
+
+Replace `GAME_NAME` with the game's title as Ludusavi knows it, and `GAME_INVOCATION` with the command your launcher normally uses to start the game.
+
+Some launchers have built-in support that lets Ludusavi detect the game name automatically — see the launcher-specific instructions below.
+
+<Note>
+  On Linux, this feature works best with a standalone copy of Ludusavi rather than the Flatpak version. In some cases, the Flatpak environment's constraints may prevent Ludusavi from launching the game.
+</Note>
+
+## Launcher setup
+
+<Tabs>
+  <Tab title="Steam">
+    ### Standard Steam games
+
+    <Steps>
+      <Step title="Open game properties">
+        Right-click on the game in your Steam library and select **Properties**.
+      </Step>
+      <Step title="Set the launch options">
+        In the **General** tab, enter the following in the **Launch Options** field:
+
+        ```bash
+        C:\ludusavi.exe wrap --infer steam --gui -- %command%
+        ```
+
+        Replace `C:\ludusavi.exe` with the actual path to your Ludusavi executable.
+      </Step>
+    </Steps>
+
+    You must configure this for each game individually.
+
+    ### Non-Steam shortcuts
+
+    As of 2024-12-27, non-Steam games added as shortcuts in Steam do not work with the standard launch options method. Instead, flip the **Target** and **Launch Options** fields:
+
+    - **Target**: `C:\ludusavi.exe` (path to your Ludusavi executable)
+    - **Launch Options**: `wrap --name "GAME NAME" --gui -- "C:\path\to\game.exe"`
+
+    <Warning>
+      On Steam Deck in game mode, using the Steam overlay to quit the game will also quit the Ludusavi wrapper, which prevents the post-game backup prompt from appearing. Use the game's own built-in quit option instead to ensure the wrap completes. This issue has only been confirmed in game mode, not in desktop mode or Big Picture.
+    </Warning>
+  </Tab>
+
+  <Tab title="Heroic">
+    ### Heroic 2.9.2+ (Linux)
+
+    <Steps>
+      <Step title="Create the wrapper script">
+        Create a file named `ludusavi-wrap.sh` with the following content:
+
+        ```sh ludusavi-wrap.sh
+        #!/bin/sh
+        ludusavi --config $HOME/.config/ludusavi wrap --gui --infer heroic -- "$@"
+        ```
+
+        <Note>
+          The `--config` option is required because Heroic overrides the `XDG_CONFIG_HOME` environment variable, which would otherwise prevent Ludusavi from finding its configuration directory.
+        </Note>
+      </Step>
+      <Step title="Mark the script as executable">
+        ```bash
+        chmod +x ludusavi-wrap.sh
+        ```
+      </Step>
+      <Step title="Set the script as a wrapper in Heroic">
+        In Heroic, open the settings for a game and set `ludusavi-wrap.sh` as the wrapper. You must do this for each already-installed game individually.
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Playnite">
+    For Playnite, the recommended approach is to use the [official Ludusavi plugin](https://github.com/mtkennerly/ludusavi-playnite), which provides deeper integration between Playnite and Ludusavi.
+
+    Alternatively, you can configure scripts directly in Playnite:
+
+    <Steps>
+      <Step title="Open the scripts settings">
+        In Playnite, navigate to **Settings** → **Scripts** → **Game scripts**.
+      </Step>
+      <Step title="Set the pre-launch script">
+        Under **Execute before starting a game**, enter the following to restore your latest backup before each session:
+
+        ```bash
+        C:\ludusavi.exe restore --force "$game"
+        ```
+      </Step>
+      <Step title="Set the post-exit script">
+        Under **Execute after exiting a game**, enter the following to create a new backup after each session:
+
+        ```bash
+        C:\ludusavi.exe backup --force "$game"
+        ```
+      </Step>
+    </Steps>
+
+    Replace `C:\ludusavi.exe` with the actual path to your Ludusavi executable.
+  </Tab>
+
+  <Tab title="Lutris">
+    Ludusavi can be configured globally for all games in Lutris. These instructions apply to Ludusavi and Lutris installed directly on the system, not the Flatpak versions.
+
+    ### Using the Lutris UI
+
+    <Steps>
+      <Step title="Open Global options">
+        In Lutris, open **Preferences** and select the **Global options** tab.
+      </Step>
+      <Step title="Enable Advanced mode">
+        Toggle **Advanced** in the top-right corner to reveal additional settings.
+      </Step>
+      <Step title="Set the command prefix">
+        Scroll down to the **Game execution** section and set the **Command prefix** field to:
+
+        ```bash
+        ludusavi wrap --infer lutris --gui --
+        ```
+
+        If `ludusavi` is not on your `PATH`, use the full path to the executable.
+      </Step>
+      <Step title="Save">
+        Click **Save**. Ludusavi will now wrap every game launched through Lutris.
+      </Step>
+    </Steps>
+
+    ### Using a config file
+
+    Alternatively, add the following directly to `~/.local/share/lutris/system.yml`:
+
+    ```yaml
+    system:
+      prefix_command: 'ludusavi wrap --infer lutris --gui --'
+    ```
+  </Tab>
+</Tabs>
+
+## The `--infer` flag
+
+<Note>
+  When you use `--infer steam`, `--infer heroic`, or `--infer lutris`, Ludusavi automatically detects the game name from the launcher's environment — you don't need to know or supply the game name yourself. Use `--name "GAME NAME"` only when your launcher is not supported by `--infer` or when you need to override the detected name.
+</Note>
+
+<Tip>
+  See the [command-line reference](/reference/command-line) for the full list of flags available on the `wrap` command, including `--no-backup`, `--no-restore`, `--force`, `--ask-downgrade`, and backup format options.
+</Tip>

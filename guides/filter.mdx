@@ -1,0 +1,60 @@
+---
+title: "Filter"
+description: "Filter which games appear in backup and restore scans"
+---
+
+Click the filter icon at the top of the **Backup** or **Restore** screen to open the filter panel. While filters are active, Ludusavi only backs up or restores the games currently listed — games hidden by the filter are not processed.
+
+## Available filters
+
+### Title search
+
+Filter by game title. Only games whose titles match your search string are shown.
+
+### Duplicates
+
+Filter by whether a game shares save files with another game.
+
+| Value | Meaning |
+|-------|---------|
+| `Unique` | No save file conflicts with other games. |
+| `Duplicated` | At least one save file is also claimed by another game. |
+
+### Save file completeness
+
+Filter by whether all of a game's save files are enabled for processing.
+
+| Value | Meaning |
+|-------|---------|
+| `Complete` | All save files for the game are enabled. |
+| `Partial` | Some save files for the game are disabled. |
+
+### Game status
+
+Filter by the current state of a game's saves.
+
+| Value | Meaning |
+|-------|---------|
+| `New` | The game has save files that haven't been backed up before. |
+| `Updated` | The game has save files that changed since the last backup. |
+| `Unchanged` | The game's saves have not changed since the last backup. |
+| `Unscanned` | The game has not been scanned in this session but still appears in history. |
+
+### Game enabled state
+
+Filter by whether the game's checkbox is checked.
+
+| Value | Meaning |
+|-------|---------|
+| `Enabled` | The checkbox next to the game is checked. |
+| `Disabled` | The checkbox next to the game is unchecked. |
+
+### Data source
+
+Filter by where the game's save definition comes from.
+
+| Value | Meaning |
+|-------|---------|
+| `Primary manifest` | The game is in Ludusavi's built-in game list. |
+| `Custom games` | The game was defined in your custom games list. |
+| Secondary manifest | Any secondary manifest (`.ludusavi.yaml`) you've added on the **Other** screen appears as its own filter option. |

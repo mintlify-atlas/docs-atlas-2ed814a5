@@ -1,0 +1,25 @@
+---
+title: "Backup validation"
+description: "Verify the integrity of your Ludusavi backups"
+---
+
+Ludusavi includes a validation feature to check whether your backups are intact and consistent with their recorded metadata.
+
+## When to use validation
+
+You won't normally need to validate backups during regular use. Validation is a troubleshooting tool — useful if you suspect a backup was corrupted, partially written, or modified outside of Ludusavi.
+
+## What validation checks
+
+When you run validation, Ludusavi inspects the latest backup (full backup plus any differential backups, if present) for each game. It checks:
+
+- **Malformed `mapping.yaml`**: whether the game's metadata file is readable and well-formed.
+- **Missing files**: whether every file declared in `mapping.yaml` actually exists in the backup folder.
+
+## Running validation
+
+### GUI
+
+On the **Restore** screen, click the **Validate** button. Ludusavi checks the latest backup for every game and reports any problems it finds.
+
+If validation finds problems, Ludusavi prompts you to create new full backups for the affected games. The invalid backups are not removed automatically — they remain subject to your normal [retention settings](/guides/backup-retention).

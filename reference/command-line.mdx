@@ -1,0 +1,841 @@
+---
+title: "Command-line reference"
+description: "Complete reference for all Ludusavi CLI commands and flags"
+---
+
+Ludusavi provides a full command-line interface for automating backups, restores, and other tasks. Run `ludusavi --help` for a summary, or `ludusavi <command> --help` for help on a specific subcommand.
+
+```bash
+ludusavi [OPTIONS] [COMMAND]
+```
+
+## Global options
+
+These options apply to all commands.
+
+<ParamField path="--config" type="string">
+  Use configuration found in a specific directory. The directory will be created if it does not exist.
+</ParamField>
+
+<ParamField path="--no-manifest-update" type="flag">
+  Disable automatic/implicit manifest update checks.
+</ParamField>
+
+<ParamField path="--try-manifest-update" type="flag">
+  Ignore any errors during automatic/implicit manifest update checks.
+</ParamField>
+
+<ParamField path="--debug" type="flag">
+  Use maximum log level and open the log folder after running. Creates a separate `ludusavi_debug.log` file without rotation or a maximum size. Be mindful that the file size may increase rapidly during a full scan.
+</ParamField>
+
+<ParamField path="--help" type="flag">
+  Print help information.
+</ParamField>
+
+<ParamField path="--version" type="flag">
+  Print the version number.
+</ParamField>
+
+---
+
+## JSON output mode (`--api`)
+
+By default, CLI commands produce human-readable output. Add the `--api` flag to any supported command to switch to machine-readable JSON output on stdout.
+
+<Note>
+  In some error conditions there may be no JSON output at all. Check that stdout is non-empty before attempting to parse it. If the command-line input cannot be parsed, the output will not be in a stable format.
+
+  stderr may still carry human-readable warnings and errors even in `--api` mode. Log stderr separately, because not all warnings have a JSON equivalent.
+</Note>
+
+**Example** — output of `ludusavi backup --force --api`:
+
+```json
+{
+  "errors": {
+    "someGamesFailed": true
+  },
+  "overall": {
+    "totalGames": 2,
+    "totalBytes": 150,
+    "processedGames": 1,
+    "processedBytes": 100
+  },
+  "games": {
+    "Game 1": {
+      "decision": "Processed",
+      "files": {
+        "/games/game1/save.json": {
+          "bytes": 100
+        }
+      },
+      "registry": {
+        "HKEY_CURRENT_USER/Software/Game1": {
+          "failed": true
+        }
+      }
+    },
+    "Game 2": {
+      "decision": "Ignored",
+      "files": {
+        "/games/game2/save.json": {
+          "bytes": 50
+        }
+      },
+      "registry": {}
+    }
+  }
+}
+```
+
+### JSON schemas
+
+| Schema | Description |
+|--------|-------------|
+| `docs/schema/general-output.yaml` | Output schema for `--api` mode (`backup`, `restore`, `backups`, `find`, `cloud upload`, `cloud download`) |
+| `docs/schema/api-input.yaml` | Input schema for the `api` subcommand |
+| `docs/schema/api-output.yaml` | Output schema for the `api` subcommand |
+| `docs/schema/config.yaml` | Schema for `config.yaml` |
+
+Use `ludusavi schema <kind> [--format json|yaml]` to print any schema to stdout.
+
+---
+
+## `backup`
+
+Back up game save data. This command automatically updates the manifest if necessary.
+
+```bash
+ludusavi backup [OPTIONS] [GAMES]...
+```
+
+Positional arguments: one or more game names to back up. If omitted, all recognized games are backed up. Also accepts game names via stdin (one per line).
+
+<AccordionGroup>
+  <Accordion title="Flags and options">
+    <ParamField path="--preview" type="flag">
+      List what would be included without actually performing the operation.
+    </ParamField>
+
+    <ParamField path="--path <PATH>" type="string">
+      Directory in which to store the backup. It will be created if it does not already exist. When not specified, defers to the config file.
+    </ParamField>
+
+    <ParamField path="--force" type="flag">
+      Don't ask for confirmation.
+    </ParamField>
+
+    <ParamField path="--no-force-cloud-conflict" type="flag">
+      Even if `--force` is specified, ask how to resolve any cloud conflict rather than ignoring it and continuing silently.
+    </ParamField>
+
+    <ParamField path="--wine-prefix <PATH>" type="string">
+      Extra Wine/Proton prefix to check for saves. This should be a folder with an immediate child folder named `drive_c` (or another drive letter).
+    </ParamField>
+
+    <ParamField path="--api" type="flag">
+      Print information to stdout in machine-readable JSON. Replaces the default human-readable output.
+    </ParamField>
+
+    <ParamField path="--gui" type="flag">
+      Use GUI dialogs for prompts and some information.
+    </ParamField>
+
+    <ParamField path="--sort <SORT>" type="string">
+      Sort the game list by different criteria. When not specified, defers to the config file.
+
+      Possible values: `name`, `name-rev`, `size`, `size-rev`, `status`, `status-rev`
+    </ParamField>
+
+    <ParamField path="--format <FORMAT>" type="string">
+      Format in which to store new backups. When not specified, defers to the config file.
+
+      Possible values: `simple`, `zip`
+    </ParamField>
+
+    <ParamField path="--compression <COMPRESSION>" type="string">
+      Compression method to use for new zip backups. When not specified, defers to the config file.
+
+      Possible values: `none`, `deflate`, `bzip2`, `zstd`
+    </ParamField>
+
+    <ParamField path="--compression-level <LEVEL>" type="integer">
+      Compression level for new zip backups. When not specified, defers to the config file.
+
+      Valid ranges: `1` to `9` for `deflate`/`bzip2`, `-7` to `22` for `zstd`.
+    </ParamField>
+
+    <ParamField path="--full-limit <N>" type="integer">
+      Maximum number of full backups to retain per game. Must be between `1` and `255` inclusive. When not specified, defers to the config file.
+    </ParamField>
+
+    <ParamField path="--differential-limit <N>" type="integer">
+      Maximum number of differential backups to retain per full backup. Must be between `0` and `255` inclusive. When not specified, defers to the config file.
+    </ParamField>
+
+    <ParamField path="--cloud-sync" type="flag">
+      Upload any changes to the cloud when the backup is complete. If the local and cloud backups are not in sync to begin with, nothing will be uploaded. Has no effect on previews. When not specified, defers to the config file.
+    </ParamField>
+
+    <ParamField path="--no-cloud-sync" type="flag">
+      Don't perform any cloud checks or synchronization. Conflicts with `--cloud-sync`. When not specified, defers to the config file.
+    </ParamField>
+
+    <ParamField path="--dump-registry" type="flag">
+      Include the serialized registry content in the output. Only includes the native Windows registry, not Wine.
+    </ParamField>
+
+    <ParamField path="--include-disabled" type="flag">
+      By default, disabled games are skipped unless named explicitly. Use this option to include all disabled games.
+    </ParamField>
+
+    <ParamField path="--ask-downgrade" type="flag">
+      Ask what to do when a game's backup is newer than the live data. Only considers file-based saves, not the Windows registry. Ignores `--force`.
+
+      Useful when you force a backup on game exit but sometimes restore an older save temporarily to check something, and you don't want to accidentally overwrite it.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+**Examples:**
+
+```bash
+# Back up all games (no confirmation prompt)
+ludusavi backup --force
+
+# Preview what would be backed up for a specific game
+ludusavi backup --preview "Hollow Knight"
+
+# Back up with JSON output, storing backups at a custom path
+ludusavi backup --api --path /mnt/backups
+```
+
+---
+
+## `restore`
+
+Restore game save data from a Ludusavi backup.
+
+```bash
+ludusavi restore [OPTIONS] [GAMES]...
+```
+
+Positional arguments: one or more game names to restore. If omitted, all games found in the backup directory are restored. Also accepts game names via stdin (one per line).
+
+<AccordionGroup>
+  <Accordion title="Flags and options">
+    <ParamField path="--preview" type="flag">
+      List what would be included without actually performing the operation.
+    </ParamField>
+
+    <ParamField path="--path <PATH>" type="string">
+      Directory containing a Ludusavi backup. When not specified, defers to the config file.
+    </ParamField>
+
+    <ParamField path="--force" type="flag">
+      Don't ask for confirmation.
+    </ParamField>
+
+    <ParamField path="--no-force-cloud-conflict" type="flag">
+      Even if `--force` is specified, ask how to resolve any cloud conflict rather than ignoring it and continuing silently.
+    </ParamField>
+
+    <ParamField path="--api" type="flag">
+      Print information to stdout in machine-readable JSON. Replaces the default human-readable output.
+    </ParamField>
+
+    <ParamField path="--gui" type="flag">
+      Use GUI dialogs for prompts and some information.
+    </ParamField>
+
+    <ParamField path="--sort <SORT>" type="string">
+      Sort the game list by different criteria. When not specified, defers to the config file.
+
+      Possible values: `name`, `name-rev`, `size`, `size-rev`, `status`, `status-rev`
+    </ParamField>
+
+    <ParamField path="--backup <ID>" type="string">
+      Restore a specific backup using an ID returned by the `backups` command. Only valid when restoring a single game.
+    </ParamField>
+
+    <ParamField path="--cloud-sync" type="flag">
+      Warn if the local and cloud backups are out of sync. The restore will still proceed regardless. Has no effect on previews. When not specified, defers to the config file.
+    </ParamField>
+
+    <ParamField path="--no-cloud-sync" type="flag">
+      Don't perform any cloud checks or synchronization. Conflicts with `--cloud-sync`. When not specified, defers to the config file.
+    </ParamField>
+
+    <ParamField path="--dump-registry" type="flag">
+      Include the serialized registry content in the output. Only includes the native Windows registry, not Wine.
+    </ParamField>
+
+    <ParamField path="--include-disabled" type="flag">
+      By default, disabled games are skipped unless named explicitly. Use this option to include all disabled games.
+    </ParamField>
+
+    <ParamField path="--ask-downgrade" type="flag">
+      Ask what to do when a game's backup is older than the live data. Only considers file-based saves, not the Windows registry. Ignores `--force`.
+
+      Useful when you force a restore on game launch but don't always back up on exit, so you might end up restoring an outdated backup by accident.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+**Examples:**
+
+```bash
+# Restore all games without prompting
+ludusavi restore --force
+
+# Restore a specific game
+ludusavi restore --force "Celeste"
+
+# Restore a specific backup version for a single game
+ludusavi restore --backup 20240101T120000Z "Celeste"
+```
+
+---
+
+## `backups`
+
+Show information about available backups.
+
+```bash
+ludusavi backups [OPTIONS] [GAMES]... [COMMAND]
+```
+
+Positional arguments: one or more game names to filter the output. Also accepts game names via stdin (one per line).
+
+<AccordionGroup>
+  <Accordion title="Flags and options">
+    <ParamField path="--path <PATH>" type="string">
+      Directory in which to find backups. When unset, defaults to the restore path from the config file.
+    </ParamField>
+
+    <ParamField path="--api" type="flag">
+      Print information to stdout in machine-readable JSON. Replaces the default human-readable output.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Subcommands">
+    ### `backups edit`
+
+    Edit a backup's metadata. Changes are not automatically synced with the cloud — use `cloud upload` afterward if needed.
+
+    ```bash
+    ludusavi backups edit [OPTIONS] [GAME]
+    ```
+
+    <ParamField path="--path <PATH>" type="string">
+      Directory in which to find backups. When unset, defaults to the restore path from the config file.
+    </ParamField>
+
+    <ParamField path="--backup <ID>" type="string">
+      Edit a specific backup by ID (as returned by `backups`). Defaults to the latest backup.
+    </ParamField>
+
+    <ParamField path="--lock" type="flag">
+      Lock the backup so it cannot be rotated away automatically. Conflicts with `--unlock`.
+    </ParamField>
+
+    <ParamField path="--unlock" type="flag">
+      Unlock a previously locked backup. Conflicts with `--lock`.
+    </ParamField>
+
+    <ParamField path="--comment <TEXT>" type="string">
+      Set a comment on the backup.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+**Examples:**
+
+```bash
+# List all backups
+ludusavi backups
+
+# List backups for specific games, in JSON format
+ludusavi backups --api "Hades" "Dead Cells"
+
+# Lock the latest backup for a game
+ludusavi backups edit --lock "Hades"
+```
+
+---
+
+## `find`
+
+Find game titles recognized by Ludusavi.
+
+```bash
+ludusavi find [OPTIONS] [NAMES]...
+```
+
+Positional arguments: exact game titles to look up. With multiple values, they are checked in order given. Also accepts titles via stdin (one per line).
+
+**Lookup precedence:** Steam ID → GOG ID → Lutris ID → exact names → normalized names. Once a match is found for one method, Ludusavi stops looking and returns that match (unless `--multiple` is set).
+
+If there are no matches, Ludusavi exits with a non-zero error code. Aliases are resolved to the canonical title. This command automatically updates the manifest if necessary.
+
+<AccordionGroup>
+  <Accordion title="Flags and options">
+    <ParamField path="--api" type="flag">
+      Print information to stdout in machine-readable JSON. Replaces the default human-readable output.
+    </ParamField>
+
+    <ParamField path="--multiple" type="flag">
+      Keep looking for all potential matches instead of stopping at the first match. Results are sorted by how well they match.
+    </ParamField>
+
+    <ParamField path="--path <PATH>" type="string">
+      Directory in which to find backups. When unset, defaults to the restore path from the config file.
+    </ParamField>
+
+    <ParamField path="--backup" type="flag">
+      Ensure the game is recognized in a backup context.
+    </ParamField>
+
+    <ParamField path="--restore" type="flag">
+      Ensure the game is recognized in a restore context.
+    </ParamField>
+
+    <ParamField path="--steam-id <ID>" type="integer">
+      Look up a game by its Steam app ID.
+    </ParamField>
+
+    <ParamField path="--gog-id <ID>" type="integer">
+      Look up a game by its GOG product ID.
+    </ParamField>
+
+    <ParamField path="--lutris-id <SLUG>" type="string">
+      Look up a game by its Lutris slug.
+    </ParamField>
+
+    <ParamField path="--normalized" type="flag">
+      Look up a game by an approximation of its title. Ignores capitalization, "edition" suffixes, year suffixes, and some special symbols. May find multiple games for a single input.
+    </ParamField>
+
+    <ParamField path="--fuzzy" type="flag">
+      Look up games with fuzzy matching. May find multiple games for a single input.
+    </ParamField>
+
+    <ParamField path="--disabled" type="flag">
+      Select games that are disabled.
+    </ParamField>
+
+    <ParamField path="--partial" type="flag">
+      Select games that have some saves disabled.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+**Examples:**
+
+```bash
+# Find by exact title
+ludusavi find "Hades"
+
+# Find by Steam app ID
+ludusavi find --steam-id 1145360
+
+# Find with normalized matching (case-insensitive, ignores edition suffixes)
+ludusavi find --normalized "hollow knight silksong"
+
+# Find all matches with fuzzy matching
+ludusavi find --fuzzy --multiple "hades"
+```
+
+---
+
+## `wrap`
+
+Wrap a game launch command with an automatic restore before launch and backup after exit.
+
+```bash
+ludusavi wrap [OPTIONS] <--infer <LAUNCHER>|--name <NAME>> -- <COMMANDS>...
+```
+
+Either `--name` or `--infer` is required. Use `--` to separate `wrap` options from the game's launch command.
+
+<AccordionGroup>
+  <Accordion title="Name source (required — use one)">
+    <ParamField path="--name <NAME>" type="string">
+      Directly set the game name as known to Ludusavi.
+    </ParamField>
+
+    <ParamField path="--infer <LAUNCHER>" type="string">
+      Infer the game name from the launch commands based on the launcher type.
+
+      Possible values: `heroic`, `lutris`, `steam`
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="Flags and options">
+    <ParamField path="--force" type="flag">
+      Don't ask for any confirmation.
+    </ParamField>
+
+    <ParamField path="--force-backup" type="flag">
+      Don't ask for confirmation when backing up.
+    </ParamField>
+
+    <ParamField path="--force-restore" type="flag">
+      Don't ask for confirmation when restoring.
+    </ParamField>
+
+    <ParamField path="--no-backup" type="flag">
+      Don't back up after closing the game.
+    </ParamField>
+
+    <ParamField path="--no-restore" type="flag">
+      Don't restore before launching the game.
+    </ParamField>
+
+    <ParamField path="--no-force-cloud-conflict" type="flag">
+      Even if another `--force` option is specified, ask how to resolve any cloud conflict rather than ignoring it silently.
+    </ParamField>
+
+    <ParamField path="--gui" type="flag">
+      Show a GUI notification during the restore/backup phases.
+    </ParamField>
+
+    <ParamField path="--path <PATH>" type="string">
+      Directory in which to find/store backups. It will be created if it does not already exist. When not specified, defers to the config file.
+    </ParamField>
+
+    <ParamField path="--format <FORMAT>" type="string">
+      Format in which to store new backups. When not specified, defers to the config file.
+
+      Possible values: `simple`, `zip`
+    </ParamField>
+
+    <ParamField path="--compression <COMPRESSION>" type="string">
+      Compression method for new zip backups. When not specified, defers to the config file.
+
+      Possible values: `none`, `deflate`, `bzip2`, `zstd`
+    </ParamField>
+
+    <ParamField path="--compression-level <LEVEL>" type="integer">
+      Compression level for new zip backups. When not specified, defers to the config file.
+
+      Valid ranges: `1` to `9` for `deflate`/`bzip2`, `-7` to `22` for `zstd`.
+    </ParamField>
+
+    <ParamField path="--full-limit <N>" type="integer">
+      Maximum number of full backups to retain per game. Must be between `1` and `255` inclusive. When not specified, defers to the config file.
+    </ParamField>
+
+    <ParamField path="--differential-limit <N>" type="integer">
+      Maximum number of differential backups to retain per full backup. Must be between `0` and `255` inclusive. When not specified, defers to the config file.
+    </ParamField>
+
+    <ParamField path="--cloud-sync" type="flag">
+      Upload any changes to the cloud when the backup is complete. If the local and cloud backups are not already in sync, nothing will be uploaded. When not specified, defers to the config file.
+    </ParamField>
+
+    <ParamField path="--no-cloud-sync" type="flag">
+      Don't perform any cloud checks or synchronization. Conflicts with `--cloud-sync`. When not specified, defers to the config file.
+    </ParamField>
+
+    <ParamField path="--ask-downgrade" type="flag">
+      When restoring, ask what to do when a game's backup is older than the live data. When backing up, ask what to do when a game's backup is newer than the live data. Only considers file-based saves. Ignores `--force`.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+**Examples:**
+
+```bash
+# Wrap a game by name
+ludusavi wrap --name "Hades" --force -- /path/to/hades
+
+# Pass flags to the game executable after --
+ludusavi wrap --name "My Game" -- game.exe --windowed
+
+# Infer the game name from a Steam launch command
+ludusavi wrap --infer steam -- /path/to/steam-game
+```
+
+---
+
+## `cloud`
+
+Manage cloud synchronization of backups.
+
+```bash
+ludusavi cloud <COMMAND>
+```
+
+<AccordionGroup>
+  <Accordion title="cloud upload">
+    Upload local backups to the cloud, overwriting any existing cloud backups.
+
+    ```bash
+    ludusavi cloud upload [OPTIONS] [GAMES]...
+    ```
+
+    <ParamField path="--local <PATH>" type="string">
+      Local folder path for backups. When not specified, defers to the backup path from the config file.
+    </ParamField>
+
+    <ParamField path="--cloud <PATH>" type="string">
+      Cloud folder path for backups. When not specified, defers to the config file.
+    </ParamField>
+
+    <ParamField path="--force" type="flag">
+      Don't ask for confirmation.
+    </ParamField>
+
+    <ParamField path="--preview" type="flag">
+      Check what would change without actually applying the changes.
+    </ParamField>
+
+    <ParamField path="--api" type="flag">
+      Print information to stdout in machine-readable JSON.
+    </ParamField>
+
+    <ParamField path="--gui" type="flag">
+      Use GUI dialogs for prompts and some information.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="cloud download">
+    Download cloud backups, overwriting any existing local backups.
+
+    ```bash
+    ludusavi cloud download [OPTIONS] [GAMES]...
+    ```
+
+    <ParamField path="--local <PATH>" type="string">
+      Local folder path for backups. When not specified, defers to the backup path from the config file.
+    </ParamField>
+
+    <ParamField path="--cloud <PATH>" type="string">
+      Cloud folder path for backups. When not specified, defers to the config file.
+    </ParamField>
+
+    <ParamField path="--force" type="flag">
+      Don't ask for confirmation.
+    </ParamField>
+
+    <ParamField path="--preview" type="flag">
+      Check what would change without actually applying the changes.
+    </ParamField>
+
+    <ParamField path="--api" type="flag">
+      Print information to stdout in machine-readable JSON.
+    </ParamField>
+
+    <ParamField path="--gui" type="flag">
+      Use GUI dialogs for prompts and some information.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="cloud set">
+    Configure the cloud provider to use.
+
+    ```bash
+    ludusavi cloud set <PROVIDER>
+    ```
+
+    | Provider | Description |
+    |----------|-------------|
+    | `none` | Disable cloud backups |
+    | `box` | Use Box |
+    | `dropbox` | Use Dropbox |
+    | `google-drive` | Use Google Drive |
+    | `onedrive` | Use OneDrive |
+    | `custom --id <ID>` | Use a pre-existing Rclone remote |
+    | `ftp --host <HOST> --port <PORT> --username <USER> --password <PASS>` | Use an FTP server (default port: `21`) |
+    | `smb --host <HOST> --port <PORT> --username <USER> --password <PASS>` | Use an SMB server (default port: `445`) |
+    | `webdav --url <URL> --username <USER> --password <PASS> --provider <PROVIDER>` | Use a WebDAV server |
+  </Accordion>
+</AccordionGroup>
+
+**Examples:**
+
+```bash
+# Set up Google Drive as the cloud provider
+ludusavi cloud set google-drive
+
+# Preview what would be uploaded
+ludusavi cloud upload --preview
+
+# Force download without confirmation
+ludusavi cloud download --force
+```
+
+---
+
+## `manifest`
+
+Manage Ludusavi's game data set (the manifest).
+
+```bash
+ludusavi manifest <COMMAND>
+```
+
+<AccordionGroup>
+  <Accordion title="manifest update">
+    Check for manifest updates and download if available. By default, does nothing if the most recent check was within the last 24 hours.
+
+    ```bash
+    ludusavi manifest update [--force]
+    ```
+
+    <ParamField path="--force" type="flag">
+      Check again even if the most recent check was within the last 24 hours.
+    </ParamField>
+  </Accordion>
+
+  <Accordion title="manifest show">
+    Print the content of the manifest, including any custom entries.
+
+    ```bash
+    ludusavi manifest show [--api]
+    ```
+
+    <ParamField path="--api" type="flag">
+      Print information in machine-readable JSON format.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## `config`
+
+Manage Ludusavi's configuration.
+
+```bash
+ludusavi config <COMMAND>
+```
+
+<AccordionGroup>
+  <Accordion title="config path">
+    Print the path to the config file.
+
+    ```bash
+    ludusavi config path
+    ```
+  </Accordion>
+
+  <Accordion title="config show">
+    Print the active configuration.
+
+    ```bash
+    ludusavi config show [OPTIONS]
+    ```
+
+    <ParamField path="--api" type="flag">
+      Print information in machine-readable JSON format.
+    </ParamField>
+
+    <ParamField path="--default" type="flag">
+      Print the default configuration instead of the active configuration.
+    </ParamField>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## `api`
+
+Execute bulk requests using JSON input and receive JSON output. This enables batching multiple operations into a single invocation.
+
+```bash
+ludusavi api [INPUT]
+```
+
+The `[INPUT]` argument may be provided as a positional argument or via stdin.
+
+If there is a problem with the entire input (for example, malformed JSON or an invalid top-level setting), the command returns a non-zero exit code. If the problem occurs while processing an individual request, the exit code is zero and the response for that request will indicate its error.
+
+<Note>
+  Some top-level errors may produce non-JSON output, but exit code zero always uses JSON output.
+
+  Use `ludusavi schema api-input` and `ludusavi schema api-output` to view the full input and output schemas.
+</Note>
+
+**Example:**
+
+```bash
+# Pass JSON via stdin
+echo '{"backup": {"games": ["Hades"]}}' | ludusavi api
+
+# Pass JSON as a positional argument
+ludusavi api '{"backup": {"games": ["Hades"]}}'
+```
+
+---
+
+## `schema`
+
+Display schemas that Ludusavi uses.
+
+```bash
+ludusavi schema [--format json|yaml] <COMMAND>
+```
+
+<ParamField path="--format <FORMAT>" type="string">
+  Serialization format for the schema output.
+
+  Possible values: `json`, `yaml`
+</ParamField>
+
+| Subcommand | Description |
+|------------|-------------|
+| `api-input` | Schema for `api` command input |
+| `api-output` | Schema for `api` command output |
+| `config` | Schema for `config.yaml` |
+| `general-output` | Schema for general command output in `--api` mode |
+
+**Example:**
+
+```bash
+# Print the config schema as JSON
+ludusavi schema --format json config
+
+# Print the API output schema as YAML
+ludusavi schema --format yaml api-output
+```
+
+---
+
+## `complete`
+
+Generate shell completion scripts.
+
+```bash
+ludusavi complete <SHELL>
+```
+
+| Shell | Command |
+|-------|---------|
+| Bash | `ludusavi complete bash` |
+| Fish | `ludusavi complete fish` |
+| Zsh | `ludusavi complete zsh` |
+| PowerShell | `ludusavi complete powershell` |
+| Elvish | `ludusavi complete elvish` |
+
+**Example — install Bash completions:**
+
+```bash
+ludusavi complete bash >> ~/.bash_completion
+```
+
+---
+
+## `gui`
+
+Open the graphical user interface.
+
+```bash
+ludusavi gui [OPTIONS]
+```
+
+<ParamField path="--custom-game <NAME>" type="string">
+  Open the custom game screen, then either create a new entry with this name or scroll to an existing entry.
+</ParamField>

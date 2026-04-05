@@ -1,0 +1,52 @@
+---
+title: "Logging"
+description: "Configure and access Ludusavi log files"
+---
+
+Ludusavi writes log files to the [application folder](/reference/application-folder).
+
+## Log files
+
+| File | Description |
+|------|-------------|
+| `ludusavi_rCURRENT.log` | The latest log file (always the most recent output). |
+| `ludusavi_r<timestamp>.log` | Older log files, named with a timestamp (e.g., `ludusavi_r2024-01-02_03-04-05.log`). |
+| `ludusavi_debug.log` | A separate debug log created when the `--debug` flag is used. No rotation or size limit. |
+
+Ludusavi keeps the **5 most recent** log files. Logs rotate when the application starts or when the current log file reaches **10 MiB**.
+
+## Log levels
+
+By default, only warnings and errors are logged. You can increase (or decrease) verbosity using the `RUST_LOG` environment variable.
+
+```bash
+# Enable debug logging for Ludusavi
+RUST_LOG=ludusavi=debug ludusavi backup
+
+# Enable trace logging (very verbose)
+RUST_LOG=ludusavi=trace ludusavi backup
+```
+
+The `RUST_LOG` variable follows the standard [`env_logger` directive format](https://docs.rs/env_logger/latest/env_logger/#enabling-logging). You can target specific modules or set a global level:
+
+```bash
+# Global debug level
+RUST_LOG=debug
+
+# Ludusavi debug, everything else at warn
+RUST_LOG=warn,ludusavi=debug
+```
+
+## Debug mode
+
+The `--debug` global flag sets the log level to the maximum and opens the log folder automatically after the command finishes.
+
+```bash
+ludusavi --debug backup
+```
+
+<Warning>
+  In debug mode, Ludusavi writes to a separate `ludusavi_debug.log` file with no rotation or size limit. The file size can grow very rapidly during a full scan.
+</Warning>
+
+When `--debug` is used, the log is written to `ludusavi_debug.log` in the application folder instead of the usual rotating files.

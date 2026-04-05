@@ -1,0 +1,89 @@
+---
+title: "Environment variables"
+description: "Environment variables that affect Ludusavi's behavior"
+---
+
+Ludusavi's behavior can be tuned through the following environment variables.
+
+## Ludusavi variables
+
+<ParamField path="LUDUSAVI_DEBUG" type="string">
+  When set to any value, Ludusavi will not detach from the console on Windows in GUI mode. It will also print some debug messages in certain situations.
+
+  ```bash
+  LUDUSAVI_DEBUG=1
+  ```
+</ParamField>
+
+<ParamField path="LUDUSAVI_THREADS" type="integer">
+  Overrides the `runtime.threads` value from the config file. Controls how many threads Ludusavi uses for scanning.
+
+  ```bash
+  LUDUSAVI_THREADS=8
+  ```
+</ParamField>
+
+<ParamField path="LUDUSAVI_LINUX_APP_ID" type="string">
+  On Linux, overrides Ludusavi's application ID. The default is `com.mtkennerly.ludusavi`. This should match the corresponding `.desktop` file.
+
+  ```bash
+  LUDUSAVI_LINUX_APP_ID=com.example.ludusavi
+  ```
+</ParamField>
+
+## Logging
+
+<ParamField path="RUST_LOG" type="string">
+  Configure the log level. Follows the [`env_logger` directive format](https://docs.rs/env_logger/latest/env_logger/#enabling-logging).
+
+  ```bash
+  # Enable debug-level logging for Ludusavi only
+  RUST_LOG=ludusavi=debug
+  ```
+
+  See the [logging reference](/reference/logging) for more details.
+</ParamField>
+
+## Renderer (GUI)
+
+These variables affect the graphical renderer used by Ludusavi's GUI. They are most useful when [troubleshooting GUI launch issues](/reference/troubleshooting).
+
+<ParamField path="ICED_BACKEND" type="string">
+  Forces Ludusavi to use a specific rendering backend.
+
+  Set to `tiny-skia` to use the software renderer (useful when there are issues with GPU drivers).
+
+  ```bash
+  ICED_BACKEND=tiny-skia
+  ```
+</ParamField>
+
+<ParamField path="WGPU_BACKEND" type="string">
+  Prioritizes a specific hardware rendering backend.
+
+  Possible values: `dx12`, `vulkan`, `metal`, `gl`
+
+  ```bash
+  WGPU_BACKEND=vulkan
+  ```
+</ParamField>
+
+<ParamField path="WGPU_POWER_PREF" type="string">
+  Forces Ludusavi to prefer a specific GPU class. Set to `high` to use a dedicated GPU instead of integrated graphics.
+
+  Possible values: `low`, `high`
+
+  ```bash
+  WGPU_POWER_PREF=high
+  ```
+</ParamField>
+
+<ParamField path="WINIT_X11_SCALE_FACTOR" type="number">
+  On Linux (X11), overrides the UI scale factor. Set to `1` if window content appears too large and goes off screen.
+
+  Flatpak installs set this automatically.
+
+  ```bash
+  WINIT_X11_SCALE_FACTOR=1
+  ```
+</ParamField>

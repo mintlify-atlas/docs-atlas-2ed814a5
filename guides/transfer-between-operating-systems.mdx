@@ -1,0 +1,54 @@
+---
+title: "Transfer between operating systems"
+description: "Move save backups between Windows, Linux, and Mac"
+---
+
+Ludusavi runs on Windows, Linux, and Mac, but it does not automatically support backing up on one operating system and restoring on another.
+
+## Why cross-OS transfer is difficult
+
+Games do not necessarily store save data in the same location — or even in the same format — on each operating system. Ludusavi knows where a game stores its data on a given OS, but it does not know which save locations correspond to each other across OSes, or whether they correspond at all. Some games store data in completely different and incompatible ways on different platforms.
+
+<Warning>
+  There is no general-purpose solution for cross-OS save transfer in Ludusavi. The approaches described below only apply to simple cases where the save file paths differ between OSes but the files themselves are compatible.
+</Warning>
+
+## Using redirects for simple cases
+
+In simple cases — where the save files are compatible but stored at different absolute paths — you may be able to use [redirects](/guides/redirects) to translate between the paths. For example, a game might store saves under `C:\Users\Alice\AppData` on Windows and under `/home/alice/.local/share` on Linux. A redirect can map one path to the other during restore.
+
+However, this approach generally requires multiple redirects tailored to each game, and it is not practical or feasible for games with complex or fundamentally different save structures across OSes.
+
+## Wine/Proton considerations
+
+A subset of cross-OS transfer — specifically between Windows and Wine/Proton prefixes on Linux — is under consideration but has no timeline. You can follow progress on this in [issue #194](https://github.com/mtkennerly/ludusavi/issues/194).
+
+## Steps for a manual redirect-based transfer
+
+If your game's save files are structurally compatible across OSes and you want to attempt a transfer using redirects:
+
+<Steps>
+  <Step title="Back up on the source OS">
+    Run a backup on the operating system where your saves currently live. Verify that the backup completed successfully.
+  </Step>
+  <Step title="Copy the backup to the target OS">
+    Move or copy the Ludusavi backup folder to the target machine (or shared location). The backup folder structure itself is OS-independent — only the recorded paths inside it differ.
+  </Step>
+  <Step title="Identify the path differences">
+    Compare the save paths on the source OS with where the game stores saves on the target OS. Common differences include:
+
+    - Windows drive letters (`C:\Users\Alice\`) vs. Linux home directories (`/home/alice/`)
+    - Different usernames in the path
+    - Platform-specific config directories (`%APPDATA%` vs. `~/.config`)
+  </Step>
+  <Step title="Configure redirects on the target OS">
+    In Ludusavi on the target OS, configure a [redirect](/guides/redirects) that maps the source path (as recorded in the backup) to the correct destination path on the target OS. You may need one redirect per distinct path prefix.
+  </Step>
+  <Step title="Restore with the redirect active">
+    Run a restore. Ludusavi will apply the redirect to place each save file at the correct location on the target OS.
+  </Step>
+</Steps>
+
+<Note>
+  Even if the restore appears to succeed, verify in-game that your save data loaded correctly. Some games embed OS-specific metadata inside save files that can cause issues even when the file paths are handled correctly.
+</Note>

@@ -1,0 +1,75 @@
+---
+title: "Redirects"
+description: "Remap file paths during backup and restore"
+---
+
+Redirects let you back up or restore files to a different location than where they originally came from. You configure them on the **Other** screen by clicking the **+** button in the redirects section and entering a source and a target path.
+
+## Redirect types
+
+| Type | When it applies |
+|------|----------------|
+| **Backup** | Backup mode only — remaps the source path to the target when writing a backup. |
+| **Restore** | Restore mode only — remaps the source path to the target when restoring files. |
+| **Bidirectional** | Uses source → target in backup mode and target → source in restore mode. |
+
+## Examples
+
+**Moving a game library to a new drive**
+
+You backed up saves from `C:/Games`, then moved the library to `D:/Games`. Create a **Restore** redirect:
+
+- Source: `C:/Games`
+- Target: `D:/Games`
+
+When restoring, Ludusavi maps the backed-up path back to the new drive location.
+
+---
+
+**Sharing backups across computers with different usernames**
+
+You play on two computers — Computer A with username `A` and Computer B with username `B`. The save data is otherwise identical, and you want both machines to share the same backups.
+
+Create a **Bidirectional** redirect on each computer:
+
+<Tabs>
+  <Tab title="Computer A">
+    - Source: `C:/Users/A`
+    - Target: `C:/Users/main`
+  </Tab>
+  <Tab title="Computer B">
+    - Source: `C:/Users/B`
+    - Target: `C:/Users/main`
+  </Tab>
+</Tabs>
+
+Both computers back up using the fake username `main`. When restoring, each computer maps `main` back to its own username.
+
+<Tip>
+  Run a preview and expand a game's file list while editing your redirects. The preview shows exactly what effect your redirects will have before you commit to a real restore.
+</Tip>
+
+## Redirect sequence
+
+Redirects are processed **top to bottom**, and the output of one redirect feeds into the next.
+
+### Example: chained redirects
+
+You have a save at `C:/Title/save.dat` and two bidirectional redirects:
+
+1. `C:/Title` → `C:/Games/Title`
+2. `C:/Games` → `D:/Games`
+
+When **backing up**, the path transforms in sequence:
+
+```text
+C:/Title/save.dat
+  → C:/Games/Title/save.dat   (redirect 1)
+  → D:/Games/Title/save.dat   (redirect 2)
+```
+
+### Restoring with chained redirects
+
+By default, the same top-to-bottom order applies when restoring. With chained bidirectional redirects, this can produce an unexpected result: `D:/Games/Title/save.dat` won't match the first redirect, so it restores to `C:/Games/Title/save.dat` instead of `C:/Title/save.dat`.
+
+Enable the **"reverse sequence of redirects when restoring"** option to process redirects in reverse order during restore, which correctly unwinds the chain.

@@ -1,0 +1,76 @@
+---
+title: "Backup structure"
+description: "How Ludusavi organizes backup files and folders"
+---
+
+Understanding how Ludusavi stores backups helps you manage your backup folder and troubleshoot restore issues.
+
+## Folder layout
+
+Within the backup target folder, Ludusavi creates a subfolder for every game that has data to back up. The subfolder name is based on the game's name, with invalid characters replaced by `_`. In the rare case where the entire name consists of invalid characters, the folder is renamed to `ludusavi-renamed-<ENCODED_NAME>`.
+
+Each game's subfolder contains:
+
+- A `mapping.yaml` file that Ludusavi uses to identify the game.
+- **Simple format**: one or more drive folders (for example, `drive-C` on Windows or `drive-0` on Linux and macOS) containing the backed-up files, mirroring their original locations on your system.
+- **Zip format**: one or more zip files instead of drive folders.
+- **Windows registry**: a `registry.yaml` file if the game stores save data in the Windows registry (or this file is placed inside each zip file when using the zip format).
+- **Steam + Proton**: Proton `*.reg` files are backed up alongside the other game files instead of a separate `registry.yaml`.
+
+<Note>
+  During a restore, Ludusavi only considers subfolders that contain a
+  `mapping.yaml` file. Do not delete this file or restores will not work.
+</Note>
+
+## Example directory tree
+
+```
+/backups/
+├── Hollow Knight/
+│   ├── mapping.yaml
+│   └── drive-C/
+│       └── Users/
+│           └── alice/
+│               └── AppData/
+│                   └── LocalLow/
+│                       └── Team Cherry/
+│                           └── Hollow Knight/
+│                               └── hollow_knight.dat
+├── Hades/
+│   ├── mapping.yaml
+│   ├── registry.yaml
+│   └── drive-C/
+│       └── Users/
+│           └── alice/
+│               └── Documents/
+│                   └── Supergiant Games/
+│                       └── Hades/
+│                           └── saves/
+└── Celeste/
+    ├── mapping.yaml
+    └── drive-0/
+        └── home/
+            └── alice/
+                └── .local/
+                    └── share/
+                        └── Celeste/
+                            └── Saves/
+```
+
+## Absolute vs relative paths
+
+Ludusavi stores files using their absolute paths (for example, `C:\Users\alice\save.txt`) rather than using relative paths or environment variable placeholders (for example, `%USERPROFILE%\save.txt`).
+
+This is a deliberate design decision. Using relative paths or placeholders may work in simple cases, but breaks down in complex or unusual configurations:
+
+- **Multiple users on the same system**: Ludusavi can back up data for two different users simultaneously. If paths were stored with a placeholder like `%USERPROFILE%`, it would be ambiguous which user's folder to restore into.
+- **Relocated system folders**: On Windows, you can move special folders (such as Documents) to a different location via **Properties > Location**. On Linux, you can change `XDG` variables. Some games respect these changes through the Windows API; others ignore them and use the standard path. Ludusavi cannot determine which behavior a game uses.
+- **Multiple Steam libraries**: A game may belong to the primary Steam library on one system and a secondary library on another. The path would differ between systems without any obvious way to normalize it.
+
+Using absolute paths guarantees that a backup is always restored to the exact same location on the same system. For cross-system scenarios — such as different usernames or Steam library paths — you define redirects to describe your setup explicitly.
+
+<Note>
+  See [Redirects](/guides/redirects) to learn how to map backup paths to
+  different locations when restoring on a different system or with a different
+  username.
+</Note>

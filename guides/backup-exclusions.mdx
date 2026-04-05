@@ -1,0 +1,41 @@
+---
+title: "Backup exclusions"
+description: "Exclude specific files and registry keys from backups"
+---
+
+Backup exclusions let you define file paths and registry keys that Ludusavi should completely ignore across all games. Excluded items do not appear in backup scans at all.
+
+## Configuring exclusions
+
+Open the **Other** screen in Ludusavi to manage exclusions. There are two types:
+
+- **File path exclusions**: paths or glob patterns for files to skip.
+- **Registry key exclusions**: Windows registry keys to skip.
+
+## File path exclusions
+
+File path exclusions support glob syntax, giving you flexible pattern matching across nested directories.
+
+### Example patterns
+
+```
+**/remotecache.vdf
+**/steam_autocloud.vdf
+**/*.tmp
+**/Thumbs.db
+```
+
+The `**` pattern matches any number of path segments, so `**/remotecache.vdf` excludes any file named `remotecache.vdf` regardless of which directory it is in.
+
+### Common use cases
+
+| Pattern | What it excludes |
+|---------|-----------------|
+| `**/remotecache.vdf` | Steam remote cache metadata files |
+| `**/steam_autocloud.vdf` | Steam auto-cloud sync metadata files |
+| `**/*.tmp` | All temporary files |
+| `**/Thumbs.db` | Windows thumbnail cache files |
+
+## Registry key exclusions
+
+You can also exclude specific Windows registry keys by adding them to the exclusions list on the **Other** screen. Excluded keys and all their values are skipped during backup scans.

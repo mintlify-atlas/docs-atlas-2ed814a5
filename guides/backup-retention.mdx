@@ -1,0 +1,61 @@
+---
+title: "Backup retention"
+description: "Control how many backups Ludusavi keeps per game"
+---
+
+Ludusavi supports two types of backups per game: full backups and differential backups. You can configure how many of each type to keep.
+
+- **Full backup**: contains all save data for a game.
+- **Differential backup**: contains only the data that has changed since the last full backup.
+
+When Ludusavi creates a new backup for a game, it automatically removes any excess backups for that game according to your retention limits. When a full backup is deleted, its associated differential backups are deleted along with it.
+
+## Configuring retention
+
+You can configure retention limits on the **Other** screen in the GUI, in the **Backup** section.
+
+<Note>
+  The default retention is 1 full backup and 0 differential backups per game,
+  meaning Ludusavi keeps only the most recent full backup.
+</Note>
+
+### CLI flags
+
+You can override retention limits for a single run using the `backup` command:
+
+| Flag | Range | Description |
+|------|-------|-------------|
+| `--full-limit <N>` | 1–255 | Maximum number of full backups to retain per game. |
+| `--differential-limit <N>` | 0–255 | Maximum number of differential backups to retain per full backup. |
+
+When not specified, these flags defer to the values in your config file.
+
+### Config file
+
+You can also set retention directly in your `config.yaml`:
+
+```yaml config.yaml
+backup:
+  retention:
+    full: 2
+    differential: 2
+```
+
+## How retention works
+
+For example, with `full: 2` and `differential: 2`, Ludusavi creates backups in this sequence:
+
+- Backup 1: full
+  - Backup 2: differential
+  - Backup 3: differential
+- Backup 4: full
+  - Backup 5: differential
+  - Backup 6: differential
+
+When backup 7 is created as a new full backup, the full retention limit of 2 is exceeded. Ludusavi deletes backups 1, 2, and 3 together (the oldest full backup and its differentials).
+
+If your full retention is 1 and your differential retention is 1 or more, Ludusavi keeps the single full backup and deletes only the oldest differential as new ones are created.
+
+## Locking backups
+
+On the **Restore** screen, you can lock any backup using the three-dot menu next to a game. Locked backups do not count toward retention limits and are kept indefinitely, regardless of your retention settings.

@@ -1,0 +1,117 @@
+---
+title: "Cloud backup"
+description: "Sync game save backups to cloud storage with Rclone"
+---
+
+Ludusavi integrates with [Rclone](https://rclone.org) to sync your local backups to cloud storage. You can configure the integration on the **Other** screen.
+
+<Note>
+  Cloud sync support is verified for Rclone 1.62.2. Other versions should work
+  as well, but are not officially tested.
+</Note>
+
+## Supported providers
+
+Any Rclone remote is supported. Ludusavi can help you configure the following common providers directly:
+
+- Google Drive
+- OneDrive
+- Dropbox
+- Box
+- FTP servers
+- SMB servers
+- WebDAV servers
+
+## Automatic sync behavior
+
+When you enable automatic synchronization, Ludusavi follows this process at the start of each backup:
+
+1. **Check sync status**: Ludusavi compares your local backups with the cloud to determine whether they are in sync.
+2. **Back up**: Ludusavi performs the local backup as normal.
+3. **Upload**: If the local and cloud backups were in sync before the backup started, Ludusavi uploads the changes to the cloud when the backup completes.
+
+If your local and cloud backups were not in sync when the backup started, Ludusavi warns you about the conflict and leaves the cloud data untouched. You can resolve conflicts at any time by manually triggering an upload or download on the **Other** screen.
+
+<Note>
+  Automatic sync has no effect when running in `--preview` mode.
+</Note>
+
+## CLI flags
+
+| Flag | Description |
+|------|-------------|
+| `--cloud-sync` | Upload changes to the cloud when the backup is complete. If local and cloud backups are not in sync, nothing is uploaded. |
+| `--no-cloud-sync` | Skip all cloud checks and synchronization. Conflicts with `--cloud-sync`. |
+
+When neither flag is specified, the behavior defers to your config file settings.
+
+## Custom Rclone arguments
+
+Many factors affect cloud sync performance, including network speed, cloud-side outages, and Rclone's own limitations. You can pass custom arguments to Rclone using the field on the **Other** screen.
+
+Useful arguments:
+
+| Argument | Effect |
+|----------|--------|
+| `--fast-list` | Reduces the number of API calls by listing files in larger batches. Can speed up sync. |
+| `--ignore-checksum` | Skips checksum verification. Can speed up sync at the cost of integrity checking. |
+| `--transfers=1` | Limits parallel transfers to one at a time. Helps avoid rate-limiting but may slow things down. |
+
+Full documentation for Rclone flags is available at [rclone.org/flags](https://rclone.org/flags).
+
+## Installation
+
+<Tabs>
+  <Tab title="Standard">
+    Download and install Rclone from [rclone.org](https://rclone.org/downloads), then set the Rclone executable path in Ludusavi's **Other** screen.
+
+    After installing, configure a remote using:
+
+    ```bash
+    rclone config
+    ```
+
+    Once your remote is configured, enter its name in Ludusavi's cloud backup settings on the **Other** screen.
+  </Tab>
+  <Tab title="Flatpak (Linux)">
+    When Ludusavi is installed via Flatpak, the default Flatpak permissions prevent Ludusavi from accessing your system copy of Rclone.
+
+    A copy of Rclone is included in the Flatpak environment. Reference it in Ludusavi using the path:
+
+    ```text
+    /app/bin/rclone
+    ```
+
+    ### Using your system Rclone instead
+
+    If you prefer to use your system copy of Rclone, grant Ludusavi host filesystem access:
+
+    ```bash
+    flatpak override com.github.mtkennerly.ludusavi --filesystem=host
+    ```
+
+    Then set the Rclone executable path in Ludusavi to:
+
+    ```text
+    /var/run/host/usr/bin/rclone
+    ```
+
+    ### Sharing your Rclone configuration
+
+    To share the Rclone configuration from your system copy, add the following to Ludusavi's custom Rclone arguments field on the **Other** screen:
+
+    ```text
+    --config /home/<USER>/.config/rclone/rclone.conf
+    ```
+
+    Replace `<USER>` with your Linux username.
+  </Tab>
+</Tabs>
+
+## Alternative approaches
+
+If you prefer not to use Rclone directly, you can use any other tool that makes cloud storage available as a normal folder on your filesystem:
+
+- **[Google Drive for Desktop](https://www.google.com/drive/download)**: creates a special drive (for example, `G:`) that streams files to and from Google Drive. Set Ludusavi's backup target to a folder on that drive.
+- **[Syncthing](https://syncthing.net)**: continuously synchronizes a local folder across multiple systems. Set Ludusavi's backup target to the synced folder.
+- **Rclone mount**: mount an Rclone remote as a local folder, then set Ludusavi's backup target to the mount point.

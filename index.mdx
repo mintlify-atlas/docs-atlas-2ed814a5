@@ -1,97 +1,66 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Ludusavi — PC Game Save Backup"
+description: "Back up and restore save data for 19,000+ PC games across Steam, GOG, Epic, Heroic, Lutris, and more."
 ---
 
-## Setting up
+Ludusavi is a cross-platform backup tool for PC video game save data. It supports both a graphical interface and a command-line interface, works on Windows, Linux, Mac, and the Steam Deck, and can back up saves from every major game store.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Get Ludusavi running on Windows, Linux, or Mac in minutes.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Run your first backup and learn the core workflow.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Command-line reference" icon="terminal" href="/reference/command-line">
+    Full reference for every CLI command, subcommand, and flag.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Configuration file" icon="gear" href="/reference/configuration-file">
+    Configure Ludusavi with roots, paths, exclusions, and redirects.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What Ludusavi does
 
-Everything you need to create world-class documentation.
+Ludusavi reads game save locations from the [Ludusavi Manifest](https://github.com/mtkennerly/ludusavi-manifest), a community-maintained database sourced from PCGamingWiki. When you run a backup, Ludusavi scans your configured game roots, finds save files and registry data for each detected game, and copies them into a structured backup folder.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={2}>
+  <Card title="Backup & restore guides" icon="database" href="/guides/backup-automation">
+    Automate backups, understand the backup structure, manage retention, and more.
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Cloud backup" icon="cloud" href="/guides/cloud-backup">
+    Sync backups to Google Drive, OneDrive, Dropbox, and other cloud providers via Rclone.
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Game launch wrapping" icon="gamepad" href="/guides/game-launch-wrapping">
+    Automatically restore before and back up after every play session.
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Custom games" icon="plus" href="/guides/custom-games">
+    Define your own save paths for games not in the manifest.
   </Card>
-</Columns>
+</CardGroup>
 
-## Need inspiration?
+## Key features
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+- **19,000+ games** supported out of the box via the community manifest
+- **Multiple stores** — Steam (including Proton), GOG, Epic, Heroic, Lutris, and more
+- **GUI and CLI** — use the graphical interface for day-to-day use or the CLI for automation and scripting
+- **Cloud sync** — upload backups to any Rclone-supported cloud provider
+- **Game launch wrapping** — restore on launch, back up on exit, for Steam, Heroic, Lutris, and Playnite
+- **Registry support** — backs up Windows registry saves, including Steam/Proton registry files on Linux
+- **Machine-readable output** — `--api` flag outputs structured JSON for scripting
+- **Shell completions** — tab completion for Bash, Fish, Zsh, PowerShell, and Elvish
+
+<Steps>
+  <Step title="Install Ludusavi">
+    Download the executable from the [releases page](https://github.com/mtkennerly/ludusavi/releases) or use your platform's package manager. See [Installation](/installation) for all options.
+  </Step>
+  <Step title="Configure your game roots">
+    On first launch, Ludusavi scans for common game library locations. Add or verify your Steam, GOG, Epic, or other roots on the **Other** screen. See [Roots](/guides/roots).
+  </Step>
+  <Step title="Run a backup">
+    Click **Backup** in the GUI, or run `ludusavi backup` from the command line. Ludusavi will scan all configured roots and copy save data to your backup folder.
+  </Step>
+  <Step title="Automate or integrate">
+    Set up scheduled backups, cloud sync, or game launch wrapping to keep saves protected without manual effort.
+  </Step>
+</Steps>

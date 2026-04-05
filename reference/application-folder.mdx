@@ -1,0 +1,62 @@
+---
+title: "Application folder"
+description: "Where Ludusavi stores its configuration and data"
+---
+
+Ludusavi stores its configuration, logs, cache, and manifest data in a platform-specific application folder.
+
+## Default locations
+
+<Tabs>
+  <Tab title="Windows">
+    ```
+    %APPDATA%\ludusavi
+    ```
+
+    For example: `C:\Users\YourName\AppData\Roaming\ludusavi`
+  </Tab>
+  <Tab title="Linux">
+    ```
+    $XDG_CONFIG_HOME/ludusavi
+    ```
+    or, if `XDG_CONFIG_HOME` is not set:
+    ```
+    ~/.config/ludusavi
+    ```
+
+    **Flatpak:**
+    ```
+    ~/.var/app/com.github.mtkennerly.ludusavi/config/ludusavi
+    ```
+  </Tab>
+  <Tab title="Mac">
+    ```
+    ~/Library/Application Support/ludusavi
+    ```
+  </Tab>
+</Tabs>
+
+## Portable mode
+
+If you want Ludusavi to store its configuration alongside the executable (for example, when running from a USB drive), create a file named `ludusavi.portable` in the same directory as the `ludusavi` executable.
+
+```
+/path/to/ludusavi          ← executable
+/path/to/ludusavi.portable ← triggers portable mode
+```
+
+In portable mode, the application folder is the directory containing the executable rather than the platform default.
+
+## Contents
+
+| File / folder | Description |
+|--------------|-------------|
+| `config.yaml` | Main configuration file. See the [configuration file reference](/reference/configuration-file). |
+| `manifest.yaml` | Game save location data downloaded from the Ludusavi manifest. **Do not modify this file** — Ludusavi overwrites it when downloading updates. |
+| `ludusavi_rCURRENT.log` | The current (most recent) log file. |
+| `ludusavi_r<timestamp>.log` | Rotated log files (e.g., `ludusavi_r2024-01-02_03-04-05.log`). |
+| `ludusavi_debug.log` | Debug log file created when the `--debug` flag is used. |
+
+<Note>
+  Ludusavi retains the most recent 5 log files. Logs rotate when the app starts or when a log file reaches 10 MiB. See the [logging reference](/reference/logging) for more details.
+</Note>

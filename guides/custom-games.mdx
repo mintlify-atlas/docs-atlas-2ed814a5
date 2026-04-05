@@ -1,0 +1,39 @@
+---
+title: "Custom games"
+description: "Define your own save paths for games not in the manifest"
+---
+
+The **Custom games** screen lets you create your own save definitions. This is useful for games that aren't in Ludusavi's manifest, or when you want to override an existing entry.
+
+To access it, open the **Custom games** screen from the navigation.
+
+## Overriding manifest entries
+
+If you create a custom entry whose name exactly matches a known game, your custom entry overrides the manifest entry for that game.
+
+## File paths
+
+Click the browse button to select a folder quickly. You can also type a file path directly — the browse button only selects folders, so type the filename manually if you need to point to a specific file.
+
+Paths support:
+
+- **Globs** — for example, `C:/example/*.txt` selects all `.txt` files in that folder.
+- **Placeholders** — all placeholders defined in the [Ludusavi Manifest format](https://github.com/mtkennerly/ludusavi-manifest) are supported.
+
+If a folder name contains a special glob character, escape it by wrapping it in brackets — for example, `[` becomes `[[]`.
+
+## Installed names
+
+Installed names tell Ludusavi which subfolder within a root contains the game's files.
+
+Use a **bare folder name or relative path only** — no absolute paths. Ludusavi looks for the installed name inside each configured root.
+
+<Note>
+  Ludusavi automatically checks the game's own name as an installed folder, so you only need to add a custom installed name when the folder name differs from the game title.
+</Note>
+
+### Examples
+
+**Different folder name:** You have an [other-type root](/guides/roots) at `C:\Games`, and a game called `Some Game` is installed at `C:\Games\sg`. Set the installed name to `sg`.
+
+**Bundled game:** The game is at `C:\Games\trilogy\first-game`. Set the installed name to `trilogy\first-game`.

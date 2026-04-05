@@ -1,0 +1,107 @@
+---
+title: "Backup automation"
+description: "Schedule automatic backups with Task Scheduler, cron, or systemd"
+---
+
+Ludusavi normally runs when you launch it and manually request a backup. However, you can set up automatic backups that run in the background using any task automation tool that can invoke Ludusavi's [command line](/reference/command-line).
+
+<Tip>
+  Run `ludusavi backup --preview` first to verify what will be backed up before
+  setting up automation. The `--preview` flag lists what would be included
+  without performing the actual backup.
+</Tip>
+
+## Platform instructions
+
+<Tabs>
+  <Tab title="Windows">
+    On Windows, use the built-in Task Scheduler app.
+
+    <Steps>
+      <Step title="Open Task Scheduler">
+        Search for `Task Scheduler` in the Start Menu and click to launch it.
+      </Step>
+      <Step title="Create a new task">
+        On the right side of Task Scheduler, click **Create Basic Task...**.
+      </Step>
+      <Step title="Name the task">
+        In the popup window, enter the task name (for example, `Ludusavi`). Click **Next**.
+      </Step>
+      <Step title="Set the frequency">
+        Select how often you'd like the backup to occur (for example, **Daily**). Click **Next**.
+      </Step>
+      <Step title="Set the start time">
+        Adjust the exact date and time for the task to start if needed. Click **Next**.
+      </Step>
+      <Step title="Set the action">
+        Set the task action to **Start a program**. Click **Next**.
+      </Step>
+      <Step title="Configure the program">
+        Use the **Browse** button to select the full path to your copy of `ludusavi.exe`.
+
+        In the **Add arguments** field, enter exactly:
+
+        ```bash
+        backup --force
+        ```
+
+        You can leave the **Start in** field blank. Click **Next**.
+      </Step>
+      <Step title="Finish">
+        On the last screen, click **Finish** to create the task.
+
+        You can view or edit the task at any time in the **Task Scheduler Library** section on the left side of the main Task Scheduler window.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Linux (cron)">
+    On Linux, you can use [`cron`](https://en.wikipedia.org/wiki/Cron) to schedule backups.
+
+    Run `crontab -e` in your terminal to open the cron job editor, then add a line for a daily backup:
+
+    ```bash
+    0 0 * * * /opt/ludusavi backup --force
+    ```
+
+    Replace `/opt/ludusavi` with the actual path to your `ludusavi` binary.
+
+    The expression `0 0 * * *` runs the command at midnight every day. Adjust the time fields as needed.
+  </Tab>
+  <Tab title="Linux (systemd)">
+    On Linux, you can use [`systemd` timers](https://en.wikipedia.org/wiki/Systemd) as an alternative to cron.
+
+    Create two files:
+
+    ```ini ~/.config/systemd/user/ludusavi-backup.service
+    [Unit]
+    Description="Ludusavi backup"
+
+    [Service]
+    ExecStart=/opt/ludusavi backup --force
+    ```
+
+    ```ini ~/.config/systemd/user/ludusavi-backup.timer
+    [Unit]
+    Description="Ludusavi backup timer"
+
+    [Timer]
+    OnCalendar=*-*-* 00:00:00
+    Unit=ludusavi-backup.service
+
+    [Install]
+    WantedBy=timers.target
+    ```
+
+    Replace `/opt/ludusavi` with the actual path to your `ludusavi` binary.
+
+    Then enable the timer by running:
+
+    ```bash
+    systemctl --user enable ~/.config/systemd/user/ludusavi-backup.timer
+    ```
+  </Tab>
+</Tabs>
+
+## Related
+
+For a full list of CLI flags available with the `backup` command, see the [command line reference](/reference/command-line).

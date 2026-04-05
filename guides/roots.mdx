@@ -1,0 +1,107 @@
+---
+title: "Roots"
+description: "Configure game library roots so Ludusavi can find your saves"
+---
+
+Roots are folders that Ludusavi checks for game data. When you first run Ludusavi, it tries to detect common roots on your system automatically — but you may still need to add some manually.
+
+Open the **Other** screen and click the **+** button in the roots section to add a root. Each root requires a folder path and a type.
+
+## Root types
+
+<AccordionGroup>
+  <Accordion title="Steam">
+    Set this to the folder containing the `steamapps` and `userdata` subdirectories.
+
+    Common locations:
+
+    <Tabs>
+      <Tab title="Windows">
+        ```text
+        C:/Program Files (x86)/Steam
+        ```
+      </Tab>
+      <Tab title="Linux">
+        ```text
+        ~/.steam/steam
+        ```
+      </Tab>
+    </Tabs>
+
+    **Proton registry saves:** On Linux, Ludusavi backs up `*.reg` files for games known to use registry-based saves.
+
+    **Non-Steam shortcuts:** If you've used Steam's "add a non-Steam game" feature, Ludusavi also backs up Proton save data for those games. The shortcut name in Steam must match the title by which Ludusavi knows the game (that is, the title of its PCGamingWiki article).
+  </Accordion>
+
+  <Accordion title="Heroic">
+    Set this to the folder containing the `gog_store` and `GamesConfig` subdirectories.
+
+    Ludusavi can find saves for GOG, Epic, Amazon, and sideloaded games in Heroic's game install folders. On Linux, Ludusavi also finds saves inside Heroic's Wine, Proton, and Lutris prefixes.
+
+    **Registry saves:** When using Wine prefixes with Heroic, Ludusavi backs up `*.reg` files for games known to use registry-based saves.
+  </Accordion>
+
+  <Accordion title="Legendary">
+    Set this to the folder containing `installed.json`.
+
+    <Note>Ludusavi cannot currently detect Wine prefixes for Legendary roots.</Note>
+  </Accordion>
+
+  <Accordion title="Lutris">
+    Set this to the folder containing the `games` subdirectory.
+
+    Ludusavi reads the game YAML files in that directory. Each file must include a `name` field and at least one of `game.working_dir` or `game.exe`. Games missing these fields are skipped.
+  </Accordion>
+
+  <Accordion title="Other / store-specific">
+    Set this to a folder whose **direct children** are individual game folders.
+
+    For example, in the Epic Games Store, this is the "install location" you choose when installing a game. If you set the install location to `D:/Epic` and Epic creates `D:/Epic/Celeste`, then the root is `D:/Epic`.
+
+    This type also applies to other store-specific roots that aren't listed separately.
+  </Accordion>
+
+  <Accordion title="Home folder">
+    Set this to any folder. Wherever Ludusavi would normally check your system home folder — `%USERPROFILE%` on Windows, `~` on Linux/Mac — it also checks this root.
+
+    This is useful when you've set a custom `HOME` environment variable to redirect where save data is stored.
+  </Accordion>
+
+  <Accordion title="Wine prefix">
+    Set this to the folder containing `drive_c`.
+
+    Ludusavi backs up file-based saves from the prefix. Registry-based saves are not currently backed up from Wine prefix roots.
+  </Accordion>
+
+  <Accordion title="Windows / Linux / Mac drive">
+    Use these to scan an external drive that contains a separate OS installation.
+
+    For example, if a Windows laptop's drive was recovered and connected as an external drive, you can add it as a Windows drive root so Ludusavi can scan it for saves.
+
+    <Warning>
+      Ludusavi can only look for default system folder locations on external drives. It cannot use the Windows API or check `XDG` environment variables, so alternative folder locations (such as a relocated `Documents` folder) won't be detected.
+    </Warning>
+  </Accordion>
+</AccordionGroup>
+
+## Glob support in root paths
+
+You can use [globs](https://en.wikipedia.org/wiki/Glob_(programming)) in root paths to match multiple roots at once. If a folder name contains a special glob character, escape it by wrapping it in brackets — for example, `[` becomes `[[]`.
+
+## The `<game>` placeholder
+
+You can use `<game>` as part of a root path. For each game, Ludusavi replaces `<game>` with the game's title and any known install folder names from the manifest.
+
+This is useful when you have per-game Wine prefixes:
+
+```text
+~/prefixes/<game>
+```
+
+<Tip>
+  Prefer `<game>` over a glob like `~/prefixes/*` when you have per-game prefixes. The glob causes every prefix to be scanned for every game, which is slower and may produce false positives. The `<game>` placeholder only scans the prefix that applies to each game.
+</Tip>
+
+## Root order
+
+The order of your configured roots is not significant. The one exception is when Ludusavi finds secondary manifests (`.ludusavi.yaml` files) that contain overlapping entries for the same game — in that case, Ludusavi merges the data in the order it encounters the roots.
